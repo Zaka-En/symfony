@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MyNetflix{% endblock %}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: Arial, sans-serif; background: #141414; color: #fff; min-height: 100vh; }
+
+        /* NAV */
+        nav { background: rgba(0,0,0,.95); padding: 0 2rem; display: flex; align-items: center; gap: 2rem; height: 60px; position: sticky; top: 0; z-index: 100; }
+        .nav-brand { color: #e50914; text-decoration: none; font-weight: bold; font-size: 1.6rem; letter-spacing: -1px; flex-shrink: 0; }
+        .nav-links { display: flex; gap: 1.2rem; flex: 1; }
+        .nav-links a { color: #ccc; text-decoration: none; font-size: 0.9rem; transition: color .15s; }
+        .nav-links a:hover, .nav-links a.active { color: #fff; }
+        .nav-user { display: flex; align-items: center; gap: 1rem; margin-left: auto; }
+        .nav-user span { color: #aaa; font-size: 0.85rem; }
+        .nav-user a { color: #ccc; text-decoration: none; font-size: 0.85rem; }
+        .nav-user a:hover { color: #fff; }
+
+        /* LAYOUT */
+        .container { max-width: 1200px; margin: 2rem auto; padding: 0 1.5rem; }
+        h1 { font-size: 1.8rem; margin-bottom: 1.5rem; }
+        h2 { font-size: 1.3rem; margin-bottom: 1rem; color: #ccc; }
+
+        /* CARDS */
+        .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 1rem; }
+        .card { background: #222; border-radius: 6px; overflow: hidden; transition: transform .2s; cursor: pointer; }
+        .card:hover { transform: scale(1.04); }
+        .card img { width: 100%; aspect-ratio: 2/3; object-fit: cover; background: #333; display: block; }
+        .card-body { padding: .6rem .8rem .8rem; }
+        .card-title { font-size: .9rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .card-meta { font-size: .75rem; color: #aaa; margin-top: .2rem; }
+        .card-actions { display: flex; gap: .4rem; margin-top: .6rem; }
+
+        /* BUTTONS */
+        .btn { display: inline-block; padding: .45rem 1rem; border: none; border-radius: 4px; cursor: pointer; font-size: .85rem; text-decoration: none; }
+        .btn-primary { background: #e50914; color: #fff; }
+        .btn-primary:hover { background: #f40612; }
+        .btn-ghost { background: rgba(255,255,255,.15); color: #fff; }
+        .btn-ghost:hover { background: rgba(255,255,255,.25); }
+        .btn-danger { background: #5c1111; color: #fff; }
+        .btn-danger:hover { background: #7a1515; }
+        .btn-sm { padding: .3rem .7rem; font-size: .78rem; }
+
+        /* TABLE */
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: .7rem 1rem; text-align: left; border-bottom: 1px solid #2a2a2a; font-size: .9rem; }
+        th { color: #aaa; font-weight: normal; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; }
+
+        /* BADGE */
+        .badge { display: inline-block; padding: .2rem .6rem; border-radius: 3px; font-size: .75rem; }
+        .badge-green { background: #1a4a1a; color: #4caf50; }
+        .badge-red { background: #4a1a1a; color: #f44336; }
+        .badge-gray { background: #2a2a2a; color: #aaa; }
+
+        /* FORM */
+        .auth-box { max-width: 420px; margin: 3rem auto; background: #222; padding: 2.5rem; border-radius: 6px; }
+        .auth-box h1 { margin-bottom: 1.5rem; font-size: 1.8rem; }
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label { display: block; margin-bottom: .4rem; color: #aaa; font-size: .9rem; }
+        .form-group input { width: 100%; padding: .8rem; background: #333; border: 1px solid #555; border-radius: 4px; color: #fff; font-size: 1rem; }
+        .form-group input:focus { outline: none; border-color: #e50914; }
+        .form-errors { color: #e50914; font-size: .85rem; margin-top: .3rem; }
+        .form-footer { margin-top: 1rem; color: #aaa; font-size: .85rem; }
+        .form-footer a { color: #e50914; }
+
+        /* ALERT */
+        .alert { padding: .8rem 1rem; border-radius: 4px; margin-bottom: 1rem; }
+        .alert-danger { background: #5c1111; border: 1px solid #e50914; }
+
+        /* EMPTY */
+        .empty { text-align: center; padding: 4rem 1rem; color: #555; }
+        .empty p { font-size: 1.1rem; margin-bottom: 1rem; }
+
+        {% block styles %}{% endblock %}
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="{{ path('app_home') }}" class="nav-brand">MyNetflix</a>
+        {% if app.user %}
+            <div class="nav-links">
+                <a href="{{ path('app_catalogo') }}" class="{{ app.request.attributes.get('_route') starts with 'app_catalogo' or app.request.attributes.get('_route') starts with 'app_pelicula' ? 'active' }}">Catálogo</a>
+                <a href="{{ path('app_mis_listas') }}" class="{{ app.request.attributes.get('_route') == 'app_mis_listas' ? 'active' }}">Mis listas</a>
+                <a href="{{ path('app_mis_suscripciones') }}" class="{{ app.request.attributes.get('_route') == 'app_mis_suscripciones' ? 'active' }}">Suscripciones</a>
+                <a href="{{ path('app_vistos') }}" class="{{ app.request.attributes.get('_route') == 'app_vistos' ? 'active' }}">Vistos</a>
+            </div>
+            <div class="nav-user">
+                <span>{{ app.user.nombre }}</span>
+                {% if is_granted('ROLE_ADMIN') %}
+                    <a href="{{ path('admin') }}">Admin</a>
+                {% endif %}
+                <a href="{{ path('app_logout') }}">Salir</a>
+            </div>
+        {% else %}
+            <div class="nav-user">
+                <a href="{{ path('app_login') }}">Entrar</a>
+                <a href="{{ path('app_registro') }}">Registrarse</a>
+            </div>
+        {% endif %}
+    </nav>
+
+    <div class="container">
+        {% block body %}{% endblock %}
+    </div>
+</body>
+</html>

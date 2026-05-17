@@ -1,0 +1,42 @@
+services:
+    database:
+        image: mysql:8.0
+        environment:
+            MYSQL_DATABASE: ${MYSQL_DATABASE:-mynetflix}
+            MYSQL_USER: ${MYSQL_USER:-app}
+            MYSQL_PASSWORD: ${MYSQL_PASSWORD:-secret}
+            MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-secret}
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "mysqladmin",
+                    "ping",
+                    "-h",
+                    "127.0.0.1",
+                    "-u",
+                    "root",
+                    "-p${MYSQL_ROOT_PASSWORD:-secret}",
+                ]
+            timeout: 5s
+            retries: 5
+            start_period: 60s
+        volumes:
+            - database_data:/var/lib/mysql:rw
+
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        ports:
+            - "8080:8080"
+        volumes:
+            - .:/var/www/html
+        environment:
+            DATABASE_URL: "mysql://app:secret@database:3306/mynetflix?serverVersion=8.0&charset=utf8mb4"
+        depends_on:
+            database:
+                condition: service_healthy
+
+volumes:
+    database_data:

@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Catálogo - MyNetflix{% endblock %}
+
+{% block body %}
+<h1>Catálogo</h1>
+
+{% if peliculas is empty %}
+    <div class="empty">
+        <p>No hay películas en el catálogo todavía.</p>
+    </div>
+{% else %}
+    <div class="cards">
+        {% for pelicula in peliculas %}
+            <div class="card">
+                <a href="{{ path('app_pelicula_ver', {id: pelicula.id}) }}">
+                    {% if pelicula.portadaURL %}
+                        <img src="{{ pelicula.portadaURL }}" alt="{{ pelicula.titulo }}">
+                    {% else %}
+                        <div style="width:100%;aspect-ratio:2/3;background:#1a1a1a;display:flex;align-items:center;justify-content:center;color:#444;font-size:2rem;">▶</div>
+                    {% endif %}
+                </a>
+                <div class="card-body">
+                    <div class="card-title" title="{{ pelicula.titulo }}">{{ pelicula.titulo }}</div>
+                    <div class="card-meta">
+                        {{ pelicula.duracionMin }} min
+                        {% if pelicula.generos is not empty %}· {{ pelicula.generos|first }}{% endif %}
+                    </div>
+                    <div class="card-actions">
+                        <a href="{{ path('app_pelicula_ver', {id: pelicula.id}) }}" class="btn btn-primary btn-sm">▶ Ver</a>
+                        <form method="post" action="{{ path('app_lista_agregar', {id: pelicula.id}) }}" style="display:inline">
+                            <button type="submit" class="btn btn-ghost btn-sm" title="Añadir a mi lista">+ Lista</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

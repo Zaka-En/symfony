@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ pelicula.titulo }} - MyNetflix{% endblock %}
+
+{% block styles %}
+.player-wrap { max-width: 960px; margin: 0 auto; }
+.player-wrap video { width: 100%; border-radius: 6px; background: #000; display: block; }
+.player-info { margin-top: 1.5rem; }
+.player-info h1 { font-size: 2rem; margin-bottom: .5rem; }
+.player-meta { color: #aaa; font-size: .9rem; display: flex; gap: 1.2rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.player-desc { color: #ccc; line-height: 1.6; max-width: 700px; margin-bottom: 1rem; }
+.player-tags { display: flex; gap: .4rem; flex-wrap: wrap; }
+.tag { background: #2a2a2a; color: #ccc; padding: .2rem .6rem; border-radius: 3px; font-size: .8rem; }
+{% endblock %}
+
+{% block body %}
+<div class="player-wrap">
+    <video controls autoplay>
+        <source src="{{ path('app_pelicula_stream', {id: pelicula.id}) }}" type="video/{{ pelicula.formatoVideo }}">
+        {% for sub in pelicula.subtitulos %}
+            <track kind="subtitles" label="{{ sub }}" srclang="{{ sub|lower|slice(0,2) }}">
+        {% endfor %}
+        Tu navegador no soporta el elemento video.
+    </video>
+
+    <div class="player-info">
+        <h1>{{ pelicula.titulo }}</h1>
+        <div class="player-meta">
+            <span>{{ pelicula.fechaEstreno|date('Y') }}</span>
+            <span>{{ pelicula.duracionMin }} min</span>
+            <span>{{ pelicula.pais }}</span>
+            <span class="badge badge-gray">{{ pelicula.clasificacionEdad }}</span>
+        </div>
+        <p class="player-desc">{{ pelicula.descripcion }}</p>
+        <div class="player-tags">
+            {% for genero in pelicula.generos %}
+                <span class="tag">{{ genero }}</span>
+            {% endfor %}
+            {% for audio in pelicula.audios %}
+                <span class="tag">🔊 {{ audio }}</span>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}MyNetflix{% endblock %}
+
+{% block body %}
+<div style="text-align:center; padding: 4rem 1rem;">
+    <h1 style="font-size:3rem; color:#e50914; margin-bottom:1rem">MyNetflix</h1>
+    <p style="color:#aaa; font-size:1.2rem; margin-bottom:2rem">Películas y series sin límites.</p>
+    {% if not app.user %}
+        <a href="{{ path('app_registro') }}" class="btn btn-primary" style="font-size:1.1rem; padding:0.8rem 2rem">Empieza ya</a>
+    {% endif %}
+</div>
+{% endblock %}

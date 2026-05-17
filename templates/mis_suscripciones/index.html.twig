@@ -1,0 +1,44 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mis suscripciones - MyNetflix{% endblock %}
+
+{% block body %}
+<h1>Mis suscripciones</h1>
+
+{% if suscripciones is empty %}
+    <div class="empty">
+        <p>No tienes ninguna suscripción activa.</p>
+    </div>
+{% else %}
+    <table>
+        <thead>
+            <tr>
+                <th>Plan</th>
+                <th>Estado</th>
+                <th>Inicio</th>
+                <th>Fin</th>
+                <th>Precio/mes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for sus in suscripciones %}
+                <tr>
+                    <td><strong>{{ sus.tipoPlan }}</strong></td>
+                    <td>
+                        {% if sus.estado == 'Activa' %}
+                            <span class="badge badge-green">{{ sus.estado }}</span>
+                        {% elseif sus.estado == 'Cancelada' %}
+                            <span class="badge badge-red">{{ sus.estado }}</span>
+                        {% else %}
+                            <span class="badge badge-gray">{{ sus.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ sus.fechaInicio|date('d/m/Y') }}</td>
+                    <td>{{ sus.fechaFin|date('d/m/Y') }}</td>
+                    <td>{{ sus.precioMensual }} €</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

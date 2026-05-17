@@ -1,0 +1,47 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Vistos - MyNetflix{% endblock %}
+
+{% block body %}
+<h1>Películas vistas</h1>
+
+{% if visionados is empty %}
+    <div class="empty">
+        <p>Todavía no has visto ninguna película.</p>
+        <a href="{{ path('app_catalogo') }}" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+{% else %}
+    <table>
+        <thead>
+            <tr>
+                <th>Película</th>
+                <th>Fecha</th>
+                <th>Minuto</th>
+                <th>Terminada</th>
+                <th>Valoración</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for v in visionados %}
+                <tr>
+                    <td><strong>{{ v.pelicula.titulo }}</strong></td>
+                    <td>{{ v.fecha|date('d/m/Y H:i') }}</td>
+                    <td>{{ v.marcaTiempoMin }} min</td>
+                    <td>
+                        {% if v.terminada %}
+                            <span class="badge badge-green">Sí</span>
+                        {% else %}
+                            <span class="badge badge-gray">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ v.valoracion ?? '-' }}</td>
+                    <td>
+                        <a href="{{ path('app_pelicula_ver', {id: v.pelicula.id}) }}" class="btn btn-ghost btn-sm">▶ Volver a ver</a>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endif %}
+{% endblock %}

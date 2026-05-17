@@ -1,0 +1,48 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mis listas - MyNetflix{% endblock %}
+
+{% block body %}
+<h1>Mis listas</h1>
+
+{% if listas is empty %}
+    <div class="empty">
+        <p>No tienes ninguna lista todavía.</p>
+        <a href="{{ path('app_catalogo') }}" class="btn btn-primary">Ir al catálogo</a>
+    </div>
+{% else %}
+    {% for lista in listas %}
+        <div style="margin-bottom: 2.5rem;">
+            <h2>{{ lista.nombre }}</h2>
+
+            {% if lista.peliculas is empty %}
+                <p style="color:#555;">Esta lista está vacía.</p>
+            {% else %}
+                <div class="cards">
+                    {% for pelicula in lista.peliculas %}
+                        <div class="card">
+                            <a href="{{ path('app_pelicula_ver', {id: pelicula.id}) }}">
+                                {% if pelicula.portadaURL %}
+                                    <img src="{{ pelicula.portadaURL }}" alt="{{ pelicula.titulo }}">
+                                {% else %}
+                                    <div style="width:100%;aspect-ratio:2/3;background:#1a1a1a;display:flex;align-items:center;justify-content:center;color:#444;font-size:2rem;">▶</div>
+                                {% endif %}
+                            </a>
+                            <div class="card-body">
+                                <div class="card-title">{{ pelicula.titulo }}</div>
+                                <div class="card-meta">{{ pelicula.duracionMin }} min</div>
+                                <div class="card-actions">
+                                    <a href="{{ path('app_pelicula_ver', {id: pelicula.id}) }}" class="btn btn-primary btn-sm">▶ Ver</a>
+                                    <form method="post" action="{{ path('app_lista_eliminar', {listaId: lista.id, peliculaId: pelicula.id}) }}">
+                                        <button type="submit" class="btn btn-danger btn-sm">✕ Quitar</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endif %}
+{% endblock %}
